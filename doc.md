@@ -51,7 +51,7 @@
 - **成功响应 (200 OK)**:
   ```json
   {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjdWlkX3VzZXJfMTIzNDUiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE1MTYyMzkwMjJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+    "accessToken": "<ACCESS_TOKEN>"
   }
   ```
 - **错误响应 (401 Unauthorized)**: 凭据无效。

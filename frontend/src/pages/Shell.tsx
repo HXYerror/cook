@@ -1,5 +1,5 @@
 import { Button, Popover } from 'antd';
-import { AppstoreOutlined, BookOutlined, CalendarOutlined, BellOutlined, PlusOutlined, ShoppingOutlined, UserOutlined } from '@ant-design/icons';
+import { AppstoreOutlined, BookOutlined, CalendarOutlined, BellOutlined, PlusOutlined, ShoppingOutlined, UserOutlined, TagsOutlined } from '@ant-design/icons';
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { apiSlice, useGetNotificationsQuery, useMarkNotificationAsReadMutation } from '~/store/api/apiSlice';
@@ -8,7 +8,7 @@ import { logout } from '~/store/features/auth/authSlice';
 import { useState } from 'react';
 import { State, useTask } from '~/ui';
 
-const links = [['dishes', '菜品', BookOutlined], ['menus', '菜谱', AppstoreOutlined], ['orders', '点单', ShoppingOutlined], ['calendar', '日历', CalendarOutlined]] as const;
+const links = [['dishes', '菜品', BookOutlined], ['menus', '菜谱', AppstoreOutlined], ['ingredients', '食材库', TagsOutlined], ['orders', '点单', ShoppingOutlined], ['calendar', '日历', CalendarOutlined]] as const;
 export default function Shell() {
   const { user, token } = useSelector((state: RootState) => state.auth); const dispatch = useDispatch(); const nav = useNavigate();
   const notices = useGetNotificationsQuery(undefined, { pollingInterval: 60000 }); const [read] = useMarkNotificationAsReadMutation(); const task = useTask(); const [open, setOpen] = useState(false);

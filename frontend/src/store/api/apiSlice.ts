@@ -32,14 +32,19 @@ export interface Ingredient {
   quantity: string;
 }
 
+export interface LibraryIngredient { id: string; name: string }
+export interface DishMethod { name: string; ingredients: Ingredient[]; steps: string[] }
+interface DishMethods { defaultMethodName?: string; alternativeMethods?: DishMethod[] }
+
 export interface DishSource {
   type: 'RESTAURANT_REPLICA' | 'FAMILY_RECIPE' | 'ONLINE_TUTORIAL' | 'SELF_CREATED' | 'HOME_MADE' | 'FROM_FRIEND';
   restaurantName?: string;
+  friendName?: string;
   recipeUrl?: string;
   notes?: string;
 }
 
-export interface Dish {
+export interface Dish extends DishMethods {
   id: string;
   name: string;
   description: string;
@@ -73,7 +78,7 @@ export interface DishWithHistories extends Dish {
   histories: DishHistory[];
 }
 
-export interface CreateDishRequest {
+export interface CreateDishRequest extends DishMethods {
   coverImageUrl?: string | null;
   name: string;
   description: string;
@@ -82,7 +87,7 @@ export interface CreateDishRequest {
   source: DishSource;
 }
 
-export interface UpdateDishRequest {
+export interface UpdateDishRequest extends DishMethods {
   coverImageUrl?: string | null;
   name?: string;
   description?: string;
@@ -123,6 +128,8 @@ export interface MenuCollaborator {
   permission: 'VIEW' | 'EDIT';
 }
 
+export type MenuDish = Pick<Dish, 'id' | 'name' | 'coverImageUrl' | 'ingredients' | 'steps'> & DishMethods & { description: string | null };
+
 export interface Menu {
   id: string;
   name: string;
@@ -131,7 +138,7 @@ export interface Menu {
     id: string;
     username: string;
   };
-  dishes: Dish[];
+  dishes: MenuDish[];
   collaborators: MenuCollaborator[];
   createdAt: string;
   updatedAt: string;
@@ -360,7 +367,7 @@ export const apiSlice = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Dish', 'Menu', 'Calendar', 'Order', 'Notification', 'User'],
+  tagTypes: ['Dish', 'IngredientLibrary', 'Menu', 'Calendar', 'Order', 'Notification', 'User'],
   endpoints: () => ({}),
 });
 
@@ -391,6 +398,22 @@ export const authApi = apiSlice.injectEndpoints({
 
 export const dishesApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    getIngredients: builder.query<LibraryIngredient[], void>({
+      query: () => '/ingredients',
+      providesTags: ['IngredientLibrary'],
+    }),
+    addIngredient: builder.mutation<LibraryIngredient, string>({
+      query: name => ({ url: '/ingredients', method: 'POST', body: { name } }),
+      invalidatesTags: ['IngredientLibrary'],
+    }),
+    renameIngredient: builder.mutation<LibraryIngredient, LibraryIngredient>({
+      query: ({ id, name }) => ({ url: '/ingredients/' + encodeURIComponent(id), method: 'PATCH', body: { name } }),
+      invalidatesTags: ['IngredientLibrary'],
+    }),
+    deleteIngredient: builder.mutation<void, string>({
+      query: id => ({ url: '/ingredients/' + encodeURIComponent(id), method: 'DELETE' }),
+      invalidatesTags: ['IngredientLibrary'],
+    }),
     getDishes: builder.query<DishListResponse, DishListParams>({
       query: (params) => ({ url: '/dishes', params }),
       providesTags: (result) =>
@@ -487,7 +510,7 @@ export const menusApi = apiSlice.injectEndpoints({
             ]
           : [{ type: 'Menu', id: 'LIST' }],
     }),
-    publicMenu: builder.query<{ name: string; description?: string; dishes: Dish[] }, string>({ query: token => '/public-menu/' + encodeURIComponent(token) }),
+    publicMenu: builder.query<{ name: string; description?: string; dishes: MenuDish[] }, string>({ query: token => '/public-menu/' + encodeURIComponent(token) }),
     getMenuById: builder.query<Menu, string>({
       query: (id) => `/menus/${id}`,
       providesTags: (_, __, id) => [{ type: 'Menu', id }],
@@ -650,6 +673,10 @@ export const { usePublicMenuQuery } = menusApi;
 export const { useLoginMutation, useRegisterMutation, useGetMeQuery } = authApi;
 export const {
     useGetDishesQuery,
+    useGetIngredientsQuery,
+    useAddIngredientMutation,
+    useRenameIngredientMutation,
+    useDeleteIngredientMutation,
     useGetDishByIdQuery,
     useCreateDishMutation,
     useUpdateDishMutation,

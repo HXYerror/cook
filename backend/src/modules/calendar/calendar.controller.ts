@@ -21,11 +21,12 @@ import {
 import { CalendarService } from './calendar.service';
 import { ManageCalendarEntryDto } from './dto/manage-calendar-entry.dto';
 import { ManageCalendarMarkDto } from './dto/manage-calendar-mark.dto';
-import { JwtAuthGuard } from '../../modules/auth/guards/jwt-auth.guard';
+import { AgentOrJwtGuard } from '../auth/guards/agent-or-jwt.guard';
+import { AgentAccess } from '../auth/agent-access';
 
 @ApiTags('日历')
 @Controller('calendar')
-@UseGuards(JwtAuthGuard)
+@UseGuards(AgentOrJwtGuard)
 @ApiBearerAuth('JWT-auth')
 export class CalendarController {
   constructor(private readonly calendarService: CalendarService) {}
@@ -34,6 +35,7 @@ export class CalendarController {
   @Get('shares')
   shares(@Request() req) { return this.calendarService.shares(req.user.id); }
 
+  @AgentAccess('read')
   @Get('shared/:ownerId')
   shared(@Request() req, @Param('ownerId') ownerId: string, @Query('startDate') start: string, @Query('endDate') end: string) {
     return this.calendarService.shared(ownerId, req.user.id, start, end);
@@ -45,6 +47,7 @@ export class CalendarController {
   @Post('shares/:id/revoke')
   revoke(@Request() req, @Param('id') id: string) { return this.calendarService.revoke(req.user.id, id); }
 
+  @AgentAccess('read')
   @Get()
   @ApiOperation({
     summary: '获取日历视图数据',
@@ -125,6 +128,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - POST /calendar
+  @AgentAccess('write')
   @Post()
   @ApiOperation({
     summary: '创建日历条目',
@@ -182,6 +186,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.2 - 共享与标记功能 - POST /calendar/marks
+  @AgentAccess('write')
   @Post('marks')
   @ApiOperation({
     summary: '添加/更新个性标记',
@@ -227,6 +232,7 @@ export class CalendarController {
   }
 
   // TODO: Task 5.3 - 订单与日历关联 - POST /calendar/orders
+  @AgentAccess('write')
   @Post('orders')
   @ApiOperation({
     summary: '添加订单到日历',
@@ -278,6 +284,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - GET /calendar/:id
+  @AgentAccess('read')
   @Get('entries/:id')
   @ApiOperation({
     summary: '获取日历条目详情',
@@ -307,6 +314,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - POST /calendar/:id/update
+  @AgentAccess('write')
   @Post(':id/update')
   @ApiOperation({
     summary: '更新日历条目',
@@ -366,6 +374,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - GET /calendar/orders
+  @AgentAccess('read')
   @Get('orders')
   @ApiOperation({
     summary: '获取日历订单',
@@ -392,6 +401,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - POST /calendar/dishes
+  @AgentAccess('write')
   @Post('dishes')
   @ApiOperation({
     summary: '添加菜品到日历',
@@ -421,6 +431,7 @@ export class CalendarController {
   }
 
   // TODO: Task 3.1 - CalendarModule 核心功能 - GET /calendar/dishes
+  @AgentAccess('read')
   @Get('dishes')
   @ApiOperation({
     summary: '获取日历中的菜品',

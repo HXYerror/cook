@@ -21,16 +21,18 @@ import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { UpdateMenuDishesDto } from './dto/update-menu-dishes.dto';
 import { ShareMenuDto } from './dto/share-menu.dto';
-import { JwtAuthGuard } from '../../modules/auth/guards/jwt-auth.guard';
+import { AgentOrJwtGuard } from '../auth/guards/agent-or-jwt.guard';
+import { AgentAccess } from '../auth/agent-access';
 
 @ApiTags('菜单')
 @Controller('menus')
-@UseGuards(JwtAuthGuard)
+@UseGuards(AgentOrJwtGuard)
 @ApiBearerAuth('JWT-auth')
 export class MenusController {
   constructor(private readonly menusService: MenusService) {}
 
   // TODO: Task 2.1 - MenuModule CRUD 与菜品关联 - POST /menus
+  @AgentAccess('write')
   @Post()
   @ApiOperation({
     summary: '创建菜单',
@@ -49,6 +51,7 @@ export class MenusController {
   }
 
   // TODO: Task 2.1 - MenuModule CRUD 与菜品关联 - GET /menus
+  @AgentAccess('read')
   @Get()
   @ApiOperation({
     summary: '获取我的菜单列表',
@@ -67,6 +70,7 @@ export class MenusController {
   }
 
   // TODO: Task 2.1 - MenuModule CRUD 与菜品关联 - GET /menus/:id
+  @AgentAccess('read')
   @Get(':id')
   @ApiOperation({
     summary: '获取菜单详情',
@@ -97,6 +101,7 @@ export class MenusController {
   }
 
   // TODO: Task 2.1 - MenuModule CRUD 与菜品关联 - POST /menus/:id/update
+  @AgentAccess('write')
   @Post(':id/update')
   @HttpCode(200)
   @ApiOperation({
@@ -163,8 +168,8 @@ export class MenusController {
   }
 
   // TODO: Task 2.1 - MenuModule CRUD 与菜品关联 - POST /menus/:id/dishes
+  @AgentAccess('write')
   @Post(':id/dishes')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(200) // 明确设置状态码为 200
   @ApiOperation({
     summary: '向菜单中添加/移除菜品',

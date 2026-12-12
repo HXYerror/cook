@@ -7,6 +7,7 @@ import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
 import { AuthModule } from './modules/auth/auth.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { DishesModule } from './modules/dishes/dishes.module';
+import { IngredientsModule } from './modules/ingredients/ingredients.module';
 import { MenusModule } from './modules/menus/menus.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { HealthModule } from './modules/health/health.module';
@@ -38,6 +39,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     AuthModule,
     UploadsModule,
     DishesModule,
+    IngredientsModule,
     MenusModule,
     CalendarModule,
     OrdersModule,

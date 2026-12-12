@@ -1,0 +1,162 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String             @id @default(cuid())
+  email           String             @unique
+  username        String
+  passwordHash    String
+  settings        Json?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  calendarSharesGiven CalendarShare[] @relation("CalendarOwner")
+  calendarSharesReceived CalendarShare[] @relation("CalendarViewer")
+  calendarEntries CalendarEntry[]
+  calendarMarks   CalendarMark[]
+  dishes          Dish[]             @relation("UserDishes")
+  makingHistories MakingHistory[]
+  ownedMenus      Menu[]             @relation("OwnedMenus")
+  collaborations  MenuCollaborator[]
+  createdOrders   Order[]            @relation("UserOrders")
+  orderCollaborations OrderCollaborator[]
+  notifications   Notification[]
+}
+
+model Dish {
+  id              String          @id @default(cuid())
+  name            String
+  description     String?
+  coverImageUrl   String?
+  ingredients     Json
+  steps           Json
+  source          Json
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  ownerId         String
+  calendarEntries CalendarEntry[]
+  owner           User            @relation("UserDishes", fields: [ownerId], references: [id], onDelete: Cascade)
+  histories       MakingHistory[]
+  menus           Menu[]          @relation("DishToMenu")
+  orders          Order[]         @relation("DishToOrder")
+}
+
+model MakingHistory {
+  id            String   @id @default(cuid())
+  notes         String?
+  rating        Int?
+  coverImageUrl String?
+  createdAt     DateTime @default(now())
+  dishId        String
+  userId        String
+  dish          Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Menu {
+  id            String             @id @default(cuid())
+  name          String
+  description   String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  ownerId       String
+  owner         User               @relation("OwnedMenus", fields: [ownerId], references: [id], onDelete: Cascade)
+  collaborators MenuCollaborator[]
+  dishes        Dish[]             @relation("DishToMenu")
+}
+
+model MenuCollaborator {
+  permission PermissionLevel
+  assignedAt DateTime        @default(now())
+  menuId     String
+  userId     String
+  menu       Menu            @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([menuId, userId])
+}
+
+model CalendarShare {
+  ownerId String
+  viewerId String
+  owner User @relation("CalendarOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  viewer User @relation("CalendarViewer", fields: [viewerId], references: [id], onDelete: Cascade)
+  @@id([ownerId, viewerId])
+  @@index([viewerId])
+}
+
+model CalendarEntry {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dishId    String?
+  dish      Dish?    @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+model CalendarMark {
+  id     String   @id @default(cuid())
+  date   DateTime @db.Date
+  emoji  String
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Order {
+  id              String              @id @default(cuid())
+  name            String
+  description     String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  creatorId       String
+  creator         User                @relation("UserOrders", fields: [creatorId], references: [id], onDelete: Cascade)
+  dishes          Dish[]              @relation("DishToOrder")
+  calendarEntries CalendarEntry[]
+  collaborators   OrderCollaborator[]
+}
+
+model OrderCollaborator {
+  permission PermissionLevel
+  assignedAt DateTime        @default(now())
+  orderId    String
+  userId     String
+  order      Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([orderId, userId])
+}
+
+model Notification {
+  id               String   @id @default(cuid())
+  message          String
+  isRead           Boolean  @default(false)
+  type             String
+  relatedEntityId  String?
+  createdAt        DateTime @default(now())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum PermissionLevel {
+  VIEW
+  EDIT
+}
+
+enum DishSourceType {
+  HOME_MADE
+  RESTAURANT_REPLICA
+  FROM_FRIEND
+}

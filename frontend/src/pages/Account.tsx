@@ -6,6 +6,7 @@ import { apiSlice, useLoginMutation, useRegisterMutation } from '~/store/api/api
 import { setCredentials, setUser } from '~/store/features/auth/authSlice';
 import type { RootState } from '~/store/store';
 import { Editor, Hero, Panel, errorText, useTask } from '~/ui';
+import { AgentKeys } from '~/components/AgentKeys';
 
 export function Account({ registration = false }: { registration?: boolean }) {
   const task = useTask(); const nav = useNavigate(); const loc = useLocation(); const dispatch = useDispatch();
@@ -35,5 +36,5 @@ export function Preferences({ settings = false }: { settings?: boolean }) {
     dispatch(setUser(result)); dispatch(apiSlice.util.invalidateTags(['User'])); setSaved(true);
   }}>
     {settings ? <label>一周从哪天开始<select name="weekStart" defaultValue={user.settings?.weekStart || 'monday'}><option value="monday">周一</option><option value="sunday">周日</option></select></label> : <><label>昵称<input name="username" required maxLength={50} defaultValue={user.username} /></label><label>登录邮箱<input value={user.email} readOnly /></label></>}
-  </Editor>{saved && <p role="status">已保存</p>}<Link to={settings ? '/profile' : '/settings'}><Button type="link">{settings ? '个人资料' : '使用偏好'}</Button></Link></Panel></>;
+  </Editor>{saved && <p role="status">已保存</p>}<Link to={settings ? '/profile' : '/settings'}><Button type="link">{settings ? '个人资料' : '使用偏好'}</Button></Link></Panel>{!settings && token && <AgentKeys key={token} token={token} />}</>;
 }

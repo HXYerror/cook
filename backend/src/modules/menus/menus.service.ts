@@ -53,6 +53,12 @@ export class MenusService {
           select: {
             id: true,
             name: true,
+            description: true,
+            coverImageUrl: true,
+            ingredients: true,
+            steps: true,
+            defaultMethodName: true,
+            alternativeMethods: true,
           },
         },
         collaborators: {
@@ -377,7 +383,7 @@ export class MenusService {
     catch { throw new NotFoundException('链接无效或已过期'); }
     if (payload.purpose !== 'public-menu' || !payload.menuId) throw new NotFoundException();
     const menu = await this.prisma.menu.findUnique({ where: { id: payload.menuId }, select: { name: true, description: true,
-      dishes: { select: { id: true, name: true, description: true, coverImageUrl: true, steps: true, ingredients: true } },
+      dishes: { select: { id: true, name: true, description: true, coverImageUrl: true, steps: true, ingredients: true, defaultMethodName: true, alternativeMethods: true } },
     } });
     if (!menu) throw new NotFoundException('菜谱不存在');
     return menu;

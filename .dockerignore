@@ -6,6 +6,12 @@
 !backend/tsconfig*.json
 !backend/prisma/
 !backend/prisma/schema.prisma
+!backend/prisma/migrations/
+!backend/prisma/migrations/**
+!backend/prisma/baselines/
+!backend/prisma/baselines/*.prisma
+!backend/docker-entrypoint.sh
+!backend/startup-migrations.mjs
 !backend/src/
 !backend/src/**
 !frontend/
@@ -20,3 +26,7 @@
 **/*.log
 **/*.pem
 **/*.key
+**/node_modules
+**/dist
+**/.git
+command/

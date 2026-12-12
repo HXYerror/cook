@@ -50,6 +50,7 @@ async function bootstrap() {
       },
       'JWT-auth', // 这个名字在Controller中引用
     )
+    .addApiKey({ type: 'apiKey', in: 'header', name: 'X-API-Key' }, 'AgentApiKey')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

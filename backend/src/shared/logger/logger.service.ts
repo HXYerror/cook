@@ -79,6 +79,7 @@ export class CustomLoggerService implements LoggerService {
       ip,
       userAgent,
       userId,
+      ...(req.agentKeyId ? { agentKeyId: req.agentKeyId } : {}),
       timestamp: new Date().toISOString(),
     };
 

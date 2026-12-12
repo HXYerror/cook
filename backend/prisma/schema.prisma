@@ -27,6 +27,37 @@ model User {
   createdOrders   Order[]            @relation("UserOrders")
   orderCollaborations OrderCollaborator[]
   notifications   Notification[]
+  ingredientLibrary LibraryIngredient[]
+  agentKeys       AgentApiKey[]
+}
+
+enum AgentKeyScope {
+  READ_ONLY
+  READ_WRITE
+}
+
+model AgentApiKey {
+  id        String        @id @default(cuid())
+  name      String        @db.VarChar(80)
+  prefix    String        @db.VarChar(16)
+  tokenHash String        @unique @db.Char(64)
+  scope     AgentKeyScope
+  createdAt DateTime      @default(now())
+  expiresAt DateTime
+  ownerId   String
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
+
+model LibraryIngredient {
+  id        String @id @default(cuid())
+  name      String @db.VarChar(120)
+  nameKey   String
+  ownerId   String
+  owner     User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, nameKey])
 }
 
 model Dish {
@@ -36,6 +67,8 @@ model Dish {
   coverImageUrl   String?
   ingredients     Json
   steps           Json
+  defaultMethodName String @default("默认做法") @db.VarChar(80)
+  alternativeMethods Json @default("[]")
   source          Json
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt

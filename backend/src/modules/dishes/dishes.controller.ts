@@ -21,16 +21,18 @@ import { DishesService } from './dishes.service';
 import { CreateDishDto } from './dto/create-dish.dto';
 import { UpdateDishDto } from './dto/update-dish.dto';
 import { CreateHistoryDto } from './dto/create-history.dto';
-import { JwtAuthGuard } from '../../modules/auth/guards/jwt-auth.guard';
+import { AgentOrJwtGuard } from '../auth/guards/agent-or-jwt.guard';
+import { AgentAccess } from '../auth/agent-access';
 
 @ApiTags('菜品')
 @Controller('dishes')
-@UseGuards(JwtAuthGuard)
+@UseGuards(AgentOrJwtGuard)
 @ApiBearerAuth('JWT-auth')
 export class DishesController {
   constructor(private readonly dishesService: DishesService) {}
 
   // TODO: Task 1.1 - DishModule CRUD 功能 - POST /dishes
+  @AgentAccess('write')
   @Post()
   @ApiOperation({
     summary: '创建菜品',
@@ -53,6 +55,7 @@ export class DishesController {
   }
 
   // TODO: Task 1.1 - DishModule CRUD 功能 - GET /dishes
+  @AgentAccess('read')
   @Get()
   @ApiOperation({
     summary: '获取菜品列表',
@@ -96,6 +99,7 @@ export class DishesController {
   }
 
   // TODO: Task 1.1 - DishModule CRUD 功能 - GET /dishes/:id
+  @AgentAccess('read')
   @Get(':id')
   @ApiOperation({
     summary: '获取菜品详情',
@@ -126,9 +130,9 @@ export class DishesController {
   }
 
   // TODO: Task 1.1 - DishModule CRUD 功能 - POST /dishes/:id/update
+  @AgentAccess('write')
   @Post(':id/update')
   @HttpCode(200)
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: '更新菜品',
     description: '更新菜品信息。只有所有者可以操作',
@@ -164,7 +168,6 @@ export class DishesController {
   // TODO: Task 1.1 - DishModule CRUD 功能 - POST /dishes/:id/delete
   @Post(':id/delete')
   @HttpCode(200)
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: '删除菜品',
     description: '删除一个菜品。只有所有者可以操作',
@@ -194,6 +197,7 @@ export class DishesController {
   }
 
   // TODO: Task 1.2 - MakingHistory 功能集成 - POST /dishes/:id/histories
+  @AgentAccess('write')
   @Post(':id/histories')
   @ApiOperation({
     summary: '添加制作历史',
@@ -228,6 +232,7 @@ export class DishesController {
   }
 
   // TODO: Task 1.2 - MakingHistory 功能集成 - GET /dishes/:id/histories
+  @AgentAccess('read')
   @Get(':id/histories')
   @ApiOperation({
     summary: '获取制作历史',

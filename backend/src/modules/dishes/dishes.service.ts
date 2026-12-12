@@ -1,5 +1,6 @@
 import {
   Injectable,
+  BadRequestException,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -20,6 +21,23 @@ export class DishesService {
     if (url && !url.startsWith('/api/v1/uploads/image/' + userId + '/')) throw new ForbiddenException('只能使用自己上传的图片');
   }
 
+  private methodFields(dto: UpdateDishDto, previousName = '默认做法', previousMethods: unknown = []) {
+    const defaultMethodName = dto.defaultMethodName?.trim();
+    const alternativeMethods = dto.alternativeMethods?.map(method => ({
+      name: method.name.trim(),
+      ingredients: method.ingredients.map(({ name, quantity }) => ({ name: name.trim(), quantity: quantity.trim() })),
+      steps: method.steps.map(step => step.trim()),
+    }));
+    if (defaultMethodName !== undefined || alternativeMethods !== undefined) {
+      const methods = alternativeMethods ?? previousMethods as Array<{ name: string }>;
+      const names = [defaultMethodName ?? previousName, ...methods.map(method => method.name)];
+      if (new Set(names.map(name => name.normalize('NFKC').trim().toLowerCase())).size !== names.length) {
+        throw new BadRequestException('每套做法的名称不能相同');
+      }
+    }
+    return { defaultMethodName, alternativeMethods };
+  }
+
   // TODO: Task 1.1 - DishModule CRUD 功能 - 创建菜品
   async create(createDishDto: CreateDishDto, userId: string) {
     this.checkImage(createDishDto.coverImageUrl, userId);
@@ -28,6 +46,7 @@ export class DishesService {
     const dish = await this.prisma.dish.create({
       data: {
         ...createDishDto,
+        ...this.methodFields(createDishDto),
         ownerId: userId,
       },
     });
@@ -143,7 +162,7 @@ export class DishesService {
     this.checkImage(updateDishDto.coverImageUrl, userId);
     return this.prisma.dish.update({
       where: { id },
-      data: updateDishDto,
+      data: { ...updateDishDto, ...this.methodFields(updateDishDto, dish.defaultMethodName, dish.alternativeMethods) },
     });
   }
 

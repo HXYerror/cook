@@ -1,7 +1,56 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsArray, IsObject, Matches, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ArrayMaxSize, ArrayNotEmpty, IsString, IsOptional, IsArray, IsObject, Matches, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
+
+export class MethodIngredientDto {
+  @IsString()
+  @MaxLength(120)
+  @Matches(/^[^\0]*\S[^\0]*$/u)
+  name: string;
+
+  @IsString()
+  @MaxLength(120)
+  quantity: string;
+}
+
+export class AlternativeMethodDto {
+  @IsString()
+  @MaxLength(80)
+  @Matches(/^[^\0]*\S[^\0]*$/u)
+  name: string;
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @IsObject({ each: true })
+  @ValidateNested({ each: true })
+  @Type(() => MethodIngredientDto)
+  ingredients: MethodIngredientDto[];
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  @Matches(/^[^\0]*\S[^\0]*$/u, { each: true })
+  @MaxLength(4000, { each: true })
+  steps: string[];
+}
 
 export class CreateDishDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @MaxLength(80)
+  @Matches(/^[^\0]*\S[^\0]*$/u)
+  defaultMethodName?: string;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(19)
+  @IsObject({ each: true })
+  @ValidateNested({ each: true })
+  @Type(() => AlternativeMethodDto)
+  alternativeMethods?: AlternativeMethodDto[];
+
   @IsOptional()
   @Matches(/^\/api\/v1\/uploads\/image\/[a-zA-Z0-9_-]+\/[a-f0-9-]{36}\.(jpg|png|gif|webp)$/)
   coverImageUrl?: string | null;

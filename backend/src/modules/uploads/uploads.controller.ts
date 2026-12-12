@@ -7,7 +7,8 @@ import { stat } from 'fs/promises';
 import { resolve } from 'path';
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { Readable } from 'node:stream';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AgentOrJwtGuard } from '../auth/guards/agent-or-jwt.guard';
+import { AgentAccess } from '../auth/agent-access';
 
 const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' } as const;
 export function imageExtension(input: Buffer) {
@@ -37,8 +38,9 @@ export class UploadsController {
     });
   }
 
+  @AgentAccess('write')
   @Post('image')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AgentOrJwtGuard)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
   async uploadImage(@UploadedFile() file: Express.Multer.File, @Req() req: { user: { id: string } }) {
     if (!file?.buffer?.length) throw new BadRequestException('请选择图片');
