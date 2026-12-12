@@ -48,12 +48,15 @@ try {
   await desktop.reload();
   assert.match(await button(desktop, '账号').innerText(), /菜谱主人/);
   await desktop.locator('nav a[href="/ingredients"]').click();
-  await desktop.getByLabel('食材名称').fill('北豆腐');
-  await button(desktop, '加入食材库').click();
-  await desktop.getByText('北豆腐', { exact: true }).waitFor();
-  await desktop.getByLabel('食材名称').fill('A菜');
-  await button(desktop, '加入食材库').click();
-  await desktop.getByText('A菜', { exact: true }).waitFor();
+  const ingredientName = desktop.getByLabel('食材名称');
+  const addIngredient = button(desktop, '加入食材库');
+  const readyIngredientName = ingredientName.and(desktop.locator('input:enabled[value=""]'));
+  for (const name of ['北豆腐', 'A菜']) {
+    await readyIngredientName.fill(name);
+    await addIngredient.click();
+    await desktop.getByText(name, { exact: true }).waitFor();
+    await readyIngredientName.waitFor();
+  }
   await desktop.goto(origin + '/dishes/create');
   await desktop.getByLabel('菜名').fill('清蒸豆腐');
   await desktop.getByLabel('简介').fill('上桌前洒葱花。');

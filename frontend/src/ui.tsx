@@ -34,6 +34,6 @@ export function Cover({ url, name, preview }: { url?: string | null; name?: stri
 }
 export function Editor({ children, onSubmit, task, text = '保存', disabled }: { children: ReactNode; text?: string; disabled?: boolean; onSubmit: (data: FormData) => Promise<unknown>; task: ReturnType<typeof useTask> }) {
   return <form className="stack" onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (disabled || task.busy) return; const data = new FormData(event.currentTarget); void task.run(() => onSubmit(data)); }}>
-    {children}{task.error && <Alert type="error" message={task.error} />}<Button type="primary" htmlType="submit" loading={task.busy} disabled={disabled}>{text}</Button>
+    {children}{task.error && <Alert type="error" message={task.error} />}<Button type="primary" htmlType="submit" aria-label={text} loading={task.busy} disabled={disabled || task.busy}>{text}</Button>
   </form>;
 }

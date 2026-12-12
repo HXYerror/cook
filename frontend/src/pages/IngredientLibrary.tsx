@@ -20,7 +20,7 @@ export function IngredientLibrary() {
     <Panel title="添加食材"><Editor task={task} text="加入食材库" onSubmit={async form => {
       await add(String(form.get('name') || '').trim()).unwrap();
       setName(''); setSearch(''); message.success('食材已加入');
-    }}><label>食材名称<input name="name" value={name} onChange={event => setName(event.target.value)} required maxLength={120} placeholder="例如：番茄" /></label></Editor></Panel>
+    }}><label>食材名称<input name="name" value={name} onChange={event => setName(event.target.value)} required disabled={task.busy} maxLength={120} placeholder="例如：番茄" /></label></Editor></Panel>
     <Panel title="我的食材">
       <label className="stack">搜索食材<input value={search} type="search" onChange={event => setSearch(event.target.value)} /></label>
       <State loading={result.isLoading} error={result.error} empty={visible?.length === 0 ? (searchKey ? '没有匹配的食材' : '还没有记录食材') : undefined} />
