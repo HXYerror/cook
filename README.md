@@ -7,7 +7,7 @@
 
 ## Unraid
 
-镜像：`ghcr.io/hxyerror/cook:main`（建议验收和回滚时锁定已通过 Actions 的 `sha-<完整提交哈希>` 标签）。默认容器端口 `3000/tcp`。用 Unraid 的 Docker 界面或 `compose.unraid.yml` 拉取已发布镜像，映射一个未占用的局域网端口。若 GHCR 包为私有，先用具有读取权限的 GitHub 凭据登录 GHCR；凭据留在 Unraid。容器不需要源码，不启动数据库和 MinIO，也不创建 MinIO 桶；容器启动时自动迁移数据库。
+镜像：`ghcr.io/hxyerror/cook:main`（建议验收和回滚时锁定发布的 `sha-<完整提交哈希>` 标签）。默认容器端口 `3000/tcp`。用 Unraid 的 Docker 界面或 `compose.unraid.yml` 拉取已发布镜像，映射一个未占用的局域网端口。若 GHCR 包为私有，先用具有读取权限的 GitHub 凭据登录 GHCR；凭据留在 Unraid。容器不需要源码，不启动数据库和 MinIO，也不创建 MinIO 桶；容器启动时自动迁移数据库。
 
 | 变量 | 运行时填写 |
 | --- | --- |
@@ -41,8 +41,18 @@ curl -H "X-API-Key: $COOK_AGENT_KEY" "$COOK_BASE_URL/api/v1/dishes"
 
 `COOK_BASE_URL` 是 Unraid 对外提供的 Cook 地址。只读可查菜品、制作记录、食材、菜谱、点单和日历；读写还可新增／编辑、调整菜谱或点单内的菜品，以及上传图片。Agent 不可删除资源、管理共享、发公开链接或修改账户与密钥。现有资源权限仍然生效；Swagger `/api/docs` 标注接受 Agent 密钥的接口。
 
-## 验证
+## 本地验证和发布
 
 历史需求与当前实现的差异见 [功能对照与验收清单](功能对照.md)。
 
-GitHub Actions 用临时 PostgreSQL 和 MinIO 验证迁移、容器启动、业务 API 及浏览器布局，通过后发布一个 Linux Docker 镜像。`scripts/smoke.mjs` 和 `scripts/browser-smoke.mjs` 都会写测试数据，只对隔离测试实例运行。真实密钥不进入 Git、构建上下文或镜像。
+GitHub 不运行测试，也不自动构建镜像。在仓库根目录用 Node.js 24、Docker Linux 引擎和 Docker Buildx 执行：
+
+```powershell
+npm.cmd install --prefix command/local-test-tools --no-package-lock --no-save playwright-core@1.58.2
+node command/local-test-tools/node_modules/playwright-core/cli.js install chromium
+node scripts/release-local.mjs
+```
+
+脚本构建 Linux amd64 镜像，在独立 Docker 网络内创建临时 PostgreSQL／MinIO，并用随机测试凭据验证自动迁移、重启、API 和浏览器。仅应用映射到回环地址的随机端口；测试不使用 Unraid 配置或现有数据库。Linux 上用 `npm` 代替 `npm.cmd`；Docker 不在 `PATH` 时，可用 `COOK_DOCKER` 指定 Docker 可执行文件。
+
+发布时使用干净的工作树，先扫描提交和镜像构建范围，确认没有真实密钥。通过本地检查后，把对应源码推到 `main`；在本机用具备 GHCR 推送权限的凭据登录，再运行 `node scripts/release-local.mjs --publish`。发布模式也在本机运行全部测试，仅在通过后把刚测试的同一个镜像直接推到 GHCR 的 `sha-<完整提交哈希>` 和 `main` 标签。不要把登录凭据写进仓库。
