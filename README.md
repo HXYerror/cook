@@ -7,7 +7,13 @@
 
 ## Unraid
 
-镜像：`ghcr.io/hxyerror/cook:main`（建议验收和回滚时锁定发布的 `sha-<完整提交哈希>` 标签）。默认容器端口 `3000/tcp`。用 Unraid 的 Docker 界面或 `compose.unraid.yml` 拉取已发布镜像，映射一个未占用的局域网端口。若 GHCR 包为私有，先用具有读取权限的 GitHub 凭据登录 GHCR；凭据留在 Unraid。容器不需要源码，不启动数据库和 MinIO，也不创建 MinIO 桶；容器启动时自动迁移数据库。
+镜像：`ghcr.io/hxyerror/cook:main`（建议验收和回滚时锁定发布的 `sha-<完整提交哈希>` 标签）。容器不需要源码，不启动数据库和 MinIO，也不创建 MinIO 桶；容器启动时自动迁移数据库。
+
+1. **首次安装（Docker 界面）：** 把 [Unraid XML 模板](unraid/my-cook.xml) 复制到 Unraid 的 `/boot/config/plugins/dockerMan/templates-user/`。如果已经安装了 Cook，不要用空白模板覆盖已有的配置文件。
+2. 打开 **Docker → Add Container → Template → User templates**，选 `cook`，填写 PostgreSQL、JWT 和 MinIO 配置，确认主机端口（默认 `8080`），然后点 **Apply**。默认访问地址是 `http://<Unraid IP>:8080/`。
+3. 已安装时，直接编辑现有容器或更新镜像，不用重新导入模板。真实密钥只在 Unraid 填写，不要上传填过的 XML。
+
+如果使用 Compose，可改用 `compose.unraid.yml`，在同目录复制 `.env.example` 为 `.env` 并填写实值。
 
 | 变量 | 运行时填写 |
 | --- | --- |

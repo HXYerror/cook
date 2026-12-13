@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Container version="2">
+  <Name>cook</Name>
+  <Repository>ghcr.io/hxyerror/cook:main</Repository>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/HXYerror/cook</Project>
+  <Overview>自家厨房：管理菜品、菜谱、制作记录和点单。需要已有的 PostgreSQL 数据库和 MinIO 私有桶。启动时自动迁移数据库。</Overview>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <ExtraParams>--init --read-only --tmpfs /tmp --security-opt=no-new-privileges:true --log-driver=json-file --log-opt max-size=10m --log-opt max-file=3</ExtraParams>
+  <Config Name="Web 端口" Target="3000" Default="8080" Mode="tcp" Description="Unraid 主机端口，冲突时改成另一个未占用端口。" Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="PostgreSQL 连接串" Target="DATABASE_URL" Default="" Mode="" Description="postgresql://USER:PASSWORD@HOST:5432/DB?schema=public；应包含库名，用户名和密码里的保留字符需做 URL 编码。" Type="Variable" Display="always" Required="true" Mask="true" />
+  <Config Name="JWT 密钥" Target="JWT_SECRET" Default="" Mode="" Description="填写至少 32 字符的高熵随机值。更新时保留同一个值。" Type="Variable" Display="always" Required="true" Mask="true" />
+  <Config Name="MinIO S3 API 地址" Target="MINIO_ENDPOINT" Default="" Mode="" Description="容器可访问的 S3 API 地址，包含协议和端口；不要填 MinIO 控制台地址。" Type="Variable" Display="always" Required="true" Mask="false" />
+  <Config Name="MinIO 桶名" Target="MINIO_BUCKET" Default="" Mode="" Description="已创建的私有桶，容器不会自动创建桶。" Type="Variable" Display="always" Required="true" Mask="false" />
+  <Config Name="MinIO Access Key" Target="MINIO_ACCESS_KEY" Default="" Mode="" Description="对这个桶有读写权限的应用凭据。" Type="Variable" Display="always" Required="true" Mask="true" />
+  <Config Name="MinIO Secret Key" Target="MINIO_SECRET_KEY" Default="" Mode="" Description="对应 Access Key 的密钥。" Type="Variable" Display="always" Required="true" Mask="true" />
+  <Config Name="MinIO Region" Target="MINIO_REGION" Default="us-east-1" Mode="" Description="目标桶的 Region。" Type="Variable" Display="advanced" Required="false" Mask="false">us-east-1</Config>
+  <Config Name="JWT 有效期" Target="JWT_EXPIRES_IN" Default="7d" Mode="" Description="正整数秒，或带 s、m、h、d 的时长。" Type="Variable" Display="advanced" Required="false" Mask="false">7d</Config>
+  <Config Name="日志级别" Target="LOG_LEVEL" Default="log" Mode="" Description="日志输出到容器标准输出。" Type="Variable" Display="advanced" Required="false" Mask="false">log</Config>
+</Container>
