@@ -45,7 +45,7 @@ curl -H "X-API-Key: $COOK_AGENT_KEY" "$COOK_BASE_URL/api/v1/dishes"
 
 历史需求与当前实现的差异见 [功能对照与验收清单](功能对照.md)。
 
-GitHub 不运行测试，也不自动构建镜像。在仓库根目录用 Node.js 24、Docker Linux 引擎和 Docker Buildx 执行：
+测试只在本机运行。在仓库根目录用 Node.js 24、Docker Linux 引擎和 Docker Buildx 执行：
 
 ```powershell
 npm.cmd install --prefix command/local-test-tools --no-package-lock --no-save playwright-core@1.58.2
@@ -55,4 +55,4 @@ node scripts/release-local.mjs
 
 脚本构建 Linux amd64 镜像，在独立 Docker 网络内创建临时 PostgreSQL／MinIO，并用随机测试凭据验证自动迁移、重启、API 和浏览器。仅应用映射到回环地址的随机端口；测试不使用 Unraid 配置或现有数据库。Linux 上用 `npm` 代替 `npm.cmd`；Docker 不在 `PATH` 时，可用 `COOK_DOCKER` 指定 Docker 可执行文件。
 
-发布时使用干净的工作树，先扫描提交和镜像构建范围，确认没有真实密钥。通过本地检查后，把对应源码推到 `main`；在本机用具备 GHCR 推送权限的凭据登录，再运行 `node scripts/release-local.mjs --publish`。发布模式也在本机运行全部测试，仅在通过后把刚测试的同一个镜像直接推到 GHCR 的 `sha-<完整提交哈希>` 和 `main` 标签。不要把登录凭据写进仓库。
+本地检查通过并确认提交不含真实密钥后，将源码推到 `main`。在 GitHub 的 **Actions → Publish Cook image → Run workflow** 中选择 `main`。工作流只构建前后端合一的 Linux amd64 镜像并自动推到 GHCR 的 `main` 和 `sha-<完整提交哈希>` 标签，不运行测试，也不会因推送代码或开 PR 自动触发。本机无需登录 GHCR。

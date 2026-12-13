@@ -5,10 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const docker = process.env.COOK_DOCKER || 'docker';
-const registry = 'ghcr.io/hxyerror/cook';
 const platform = 'linux/amd64';
-const publish = process.argv[2] === '--publish';
-if (process.argv.length > (publish ? 3 : 2)) throw new Error('Usage: node scripts/release-local.mjs [--publish]');
+if (process.argv.length !== 2) throw new Error('Usage: node scripts/release-local.mjs');
 
 function run(file, args, { capture = false, input, env = {}, allowFailure = false } = {}) {
   const result = spawnSync(file, args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env },
@@ -17,10 +15,6 @@ function run(file, args, { capture = false, input, env = {}, allowFailure = fals
     throw new Error(`${file} ${args[0]} failed: ${result.error?.message || result.status}`);
   }
   return result.stdout?.trim();
-}
-
-function resolveImage(tag) {
-  return run(docker, ['image', 'inspect', '--format', '{{.Id}}', tag], { capture: true });
 }
 
 function localOrigin(container) {
@@ -41,10 +35,6 @@ async function waitForCook(origin) {
 }
 
 run(docker, ['info', '--format', '{{.ServerVersion}}']);
-const sha = run('git', ['rev-parse', 'HEAD'], { capture: true });
-if (publish && run('git', ['status', '--porcelain'], { capture: true })) {
-  throw new Error('Publish requires a clean working tree so the image tag identifies its source');
-}
 
 const project = `cook-local-${randomBytes(6).toString('hex')}`;
 const app = `${project}-app`;
@@ -68,7 +58,6 @@ function start(name, args, env = {}) {
 }
 
 run(docker, ['buildx', 'build', '--load', '--platform', platform, '--tag', candidate, '.']);
-const image = resolveImage(candidate);
 run(docker, ['buildx', 'build', '--load', '--platform', platform, '--tag', minio, '-'], { input: `FROM golang:1.24-bookworm AS build
 RUN GOBIN=/out go install github.com/minio/minio@${minioRelease}
 FROM node:24-bookworm-slim
@@ -100,15 +89,6 @@ try {
   const smokeEnv = { SMOKE_ORIGIN: origin, PLAYWRIGHT_ROOT: new URL('../command/local-test-tools/', import.meta.url).href };
   run(process.execPath, ['scripts/smoke.mjs'], { env: smokeEnv });
   run(process.execPath, ['scripts/browser-smoke.mjs'], { env: smokeEnv });
-  if (publish) {
-    if (run('git', ['rev-parse', 'HEAD'], { capture: true }) !== sha || run('git', ['status', '--porcelain'], { capture: true })) {
-      throw new Error('Source changed during testing; not publishing');
-    }
-    for (const tag of [`sha-${sha}`, 'main']) {
-      run(docker, ['tag', image, `${registry}:${tag}`]);
-      run(docker, ['push', `${registry}:${tag}`]);
-    }
-  }
 } finally {
   for (const container of containers.reverse()) run(docker, ['rm', '-fv', container], { allowFailure: true });
   run(docker, ['network', 'rm', project], { allowFailure: true });
